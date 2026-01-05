@@ -1,0 +1,302 @@
+---
+title: User management
+description: Managing users, groups, and permissions.
+---
+
+## Overview
+
+Silk Investor supports multiple user types with different permission levels. Users can be organized into groups and assigned to companies.
+
+## User types
+
+| ID | Type | Permissions |
+|----|------|-------------|
+| 1 | System Admin | Full platform access, manage all organizations |
+| 2 | Investor | Read-only access to shared reports and dashboards |
+| 3 | Company Admin | Full CRUD access to company data |
+
+## Company users page
+
+View and manage users for the current company:
+
+```jsx
+// app/dashboard/users/page.js
+const UsersPage = () => {
+  const { company } = useSelector((state) => state.companySlice);
+  const { companyUsers, companyUsers_meta } = useSelector((state) => state.userSlice);
+  const { user } = useSelector((state) => state.authSlice);
+  const { fetchUsersListByCompanyID } = useUsersHook();
+
+  useEffect(() => {
+    fetchUsersListByCompanyID();
+  }, [company?.id]);
+
+  return (
+    <div>
+      <PageHeading
+        heading="Users"
+        subHeading="Manage organization users and investors"
+        btns={
+          [1, 3].includes(user?.user_type_id)
+            ? [{ icon: icons.Icon98, onClick: () => navigate('USERS_ADD_ASSIGN_FORM_PAGE'), tooltip: 'Add and Assign User' }]
+            : []
+        }
+      />
+      
+      <Table header={['S/N', 'Name', 'User Type', 'Email', 'Contact']}>
+        {companyUsers.map((u, idx) => (
+          <tr key={u.id}>
+            <td>{idx + 1}</td>
+            <td>{u.first_name}</td>
+            <td>{u.user_type}</td>
+            <td>{maskEmail(u.email)}</td>
+            <td>{maskPhoneNumber(u.contact_number)}</td>
+          </tr>
+        ))}
+      </Table>
+      
+      <Pagination meta={companyUsers_meta} next={(page) => fetchUsersListByCompanyID(null, page)} />
+    </div>
+  );
+};
+```
+
+## Admin users page
+
+System admins can manage all users:
+
+```jsx
+// app/admin-access/users/page.js
+const AdminUsersPage = () => {
+  const { users, users_meta } = useSelector((state) => state.userSlice);
+  const { fetchUsersList } = useUsersHook();
+  const { userInvitationSubmitHandler, UserStatusUpdate } = useFormHooks();
+
+  useEffect(() => {
+    fetchUsersList();
+  }, []);
+
+  return (
+    <div>
+      <PageHeading
+        heading="Users"
+        subHeading="Manage organization users and investors"
+        btns={[
+          { label: 'Add User', onClick: () => navigate('NEW_USERS_FORM_PAGE') },
+          { label: 'Assign User', onClick: () => navigate('NEW_ASSINGUSER_FORM_PAGE') }
+        ]}
+      />
+      
+      <Table header={['S/N', 'Name', 'Email', 'Contact', 'Invitation', 'Status']}>
+        {users.map((u, idx) => (
+          <tr key={u.id}>
+            <td>{idx + 1}</td>
+            <td>
+              <Link href={pageRoutes.ADMIN_ORGANIZATION_COMPANY_PAGE(u.id)}>
+                {u.first_name}
+              </Link>
+            </td>
+            <td>{maskEmail(u.email)}</td>
+            <td>{maskPhoneNumber(u.contact_number)}</td>
+            <td>
+              <button onClick={() => userInvitationSubmitHandler(u.id)}>
+                {u.invitationStatus}
+              </button>
+            </td>
+            <td>
+              <Switch
+                checked={!u.delete_at}
+                onChange={() => UserStatusUpdate(u.id)}
+              />
+            </td>
+          </tr>
+        ))}
+      </Table>
+    </div>
+  );
+};
+```
+
+## User groups
+
+Users can be organized into groups:
+
+```jsx
+// app/dashboard/group-user/page.js
+const GroupUserPage = () => {
+  const { groups } = useSelector((state) => state.userSlice);
+  
+  return (
+    <div>
+      <PageHeading
+        heading="User Groups"
+        btns={[
+          { label: 'New Group', onClick: () => navigate('NEW_GROUP_USER_PAGE') }
+        ]}
+      />
+      
+      <Table header={['Name', 'Members', 'Actions']}>
+        {groups.map((group) => (
+          <tr key={group.id}>
+            <td>{group.name}</td>
+            <td>{group.members?.length || 0}</td>
+            <td>
+              <Link href={pageRoutes.UPDATE_GROUP_USER_PAGE(group.id)}>
+                Edit
+              </Link>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    </div>
+  );
+};
+```
+
+## Users hook
+
+The `useUsersHook` provides user operations:
+
+```javascript
+// hooks/useUsersHook.js
+const useUsersHook = () => {
+  const { setUsers, setCompanyUsers } = useActionDispatch();
+  const { company } = useSelector((state) => state.companySlice);
+
+  // Fetch all users (admin only)
+  const fetchUsersList = async (page = 1, query = '') => {
+    const response = await axios.get(API.users(page, 25, query));
+    setUsers({
+      data: response.data,
+      meta: response.meta
+    });
+  };
+
+  // Fetch users for current company
+  const fetchUsersListByCompanyID = async (companyId, page = 1) => {
+    const id = companyId || company?.id;
+    const response = await axios.get(API.usersByCompanyID(id, page, 25));
+    setCompanyUsers({
+      data: response.data,
+      meta: response.meta
+    });
+  };
+
+  return {
+    fetchUsersList,
+    fetchUsersListByCompanyID
+  };
+};
+```
+
+## User invitations
+
+Invite users to the platform:
+
+```javascript
+// Send invitation
+const userInvitationSubmitHandler = async (userId) => {
+  await axios.post(API.userInvitation(), { user_id: userId });
+  fetchUsersList(); // Refresh list
+};
+```
+
+Invitation flow:
+1. Admin creates user record
+2. System sends invitation email
+3. User clicks invitation link
+4. User completes profile and sets up authentication
+
+## Adding and assigning users
+
+Create and assign users to companies:
+
+```jsx
+// app/dashboard/modify/user-create-assign/page.js
+const UserCreateAssignPage = () => {
+  const [formState, setFormState] = useState({
+    first_name: '',
+    email: '',
+    contact_number: '',
+    user_type_id: 2,  // Default to Investor
+    companies: []      // Companies to assign
+  });
+
+  const handleSubmit = async () => {
+    await axios.post(API.createAndAssignUser(), formState);
+    router.push(pageRoutes.USERS_PAGE());
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <InputWithLabel
+        label="Name"
+        name="first_name"
+        value={formState.first_name}
+        onChange={changeHandler}
+      />
+      <InputWithLabel
+        label="Email"
+        name="email"
+        type="email"
+        value={formState.email}
+        onChange={changeHandler}
+      />
+      {/* ... additional fields */}
+    </form>
+  );
+};
+```
+
+## Data masking
+
+User data is masked for privacy:
+
+```javascript
+// utils/mask.utils.js
+export const maskEmail = (email) => {
+  if (!email) return '';
+  const [name, domain] = email.split('@');
+  return `${name.slice(0, 2)}***@${domain}`;
+};
+
+export const maskPhoneNumber = (phone) => {
+  if (!phone) return '';
+  return `***${phone.slice(-4)}`;
+};
+```
+
+## Redux state
+
+User state is managed in `redux/slice/user.slice.js`:
+
+```javascript
+const initialState = {
+  users: [],              // All users (admin view)
+  users_meta: {},         // Pagination
+  companyUsers: [],       // Users for current company
+  companyUsers_meta: {},  // Pagination
+  groups: [],             // User groups
+  groups_meta: {}         // Pagination
+};
+
+// Actions
+setUsers(state, action)
+setCompanyUsers(state, action)
+setGroups(state, action)
+```
+
+## Permissions by user type
+
+| Feature | System Admin | Company Admin | Investor |
+|---------|--------------|---------------|----------|
+| View all organizations | ✓ | ✗ | ✗ |
+| Create organizations | ✓ | ✗ | ✗ |
+| Manage users (all) | ✓ | ✗ | ✗ |
+| Manage company users | ✓ | ✓ | ✗ |
+| Create metrics | ✓ | ✓ | ✗ |
+| Enter data | ✓ | ✓ | ✗ |
+| Create reports | ✓ | ✓ | ✗ |
+| View reports | ✓ | ✓ | ✓ |
+| View dashboards | ✓ | ✓ | ✓ |
+| Publish content | ✓ | ✓ | ✗ |

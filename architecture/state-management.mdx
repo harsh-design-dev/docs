@@ -1,0 +1,268 @@
+---
+title: State management
+description: Redux Toolkit implementation for global state management.
+---
+
+## Overview
+
+Silk Investor uses Redux Toolkit for state management. The store is organized into domain-specific slices that handle related data and actions.
+
+## Store configuration
+
+The Redux store is configured in `redux/store.js`:
+
+```javascript
+import { configureStore } from '@reduxjs/toolkit';
+
+import authReducer from './slice/auth.slice';
+import companyReducer from './slice/company.slice';
+import metricReducer from './slice/metric.slice';
+import reportReducer from './slice/report.slice';
+import dashboardReducer from './slice/dashboard.slice';
+import loaderReducer from './slice/loader.slice';
+import configReducer from './slice/config.slice';
+import userReducer from './slice/user.slice';
+import commentReducer from './slice/comment.slice';
+import financialModelingReducer from './slice/financialModeling.slice';
+
+const store = configureStore({
+  reducer: {
+    authSlice: authReducer,
+    companySlice: companyReducer,
+    metricSlice: metricReducer,
+    reportSlice: reportReducer,
+    dashboardSlice: dashboardReducer,
+    loaderSlice: loaderReducer,
+    configSlice: configReducer,
+    userSlice: userReducer,
+    commentSlice: commentReducer,
+    financialModelingSlice: financialModelingReducer,
+  },
+});
+
+export default store;
+```
+
+## Redux provider
+
+The store is provided to the application via `redux/provider.js`:
+
+```jsx
+'use client';
+
+import { Provider } from 'react-redux';
+import store from './store';
+
+export function Providers({ children }) {
+  return <Provider store={store}>{children}</Provider>;
+}
+```
+
+## Slices
+
+### Auth slice
+
+Manages user authentication state.
+
+```javascript
+// redux/slice/auth.slice.js
+const initialState = {
+  user: {},           // Current user object
+  admin_user: {},     // Admin user object
+  token: "",          // JWT token
+};
+
+// Actions
+setUser(state, action)         // Set authenticated user
+setAdminUser(state, action)    // Set admin user
+restoreAuthState(state, action) // Restore from cookies
+```
+
+### Company slice
+
+Manages company and organization data.
+
+```javascript
+// redux/slice/company.slice.js
+const initialState = {
+  companies: [],           // List of companies
+  companies_meta: {},      // Pagination metadata
+  userAssociatedCompany: [], // User's companies
+  company: {},             // Current selected company
+  files: [],               // Company files
+  tradingMultiples: {},    // Trading multiples data
+};
+
+// Actions
+setCompanies(state, action)
+setUserAssociatedCompany(state, action)
+setCompany(state, action)
+removeAssociatedUser(state, action)
+setCompanyFiles(state, action)
+setTradingMultiples(state, action)
+```
+
+### Metric slice
+
+Manages metrics, data, and budget information.
+
+```javascript
+// redux/slice/metric.slice.js
+const initialState = {
+  metrics: [],        // Metric definitions
+  meta_metrics: {},   // Metrics pagination
+  data: [],           // Metric data entries
+  meta_data: {},      // Data pagination
+  budget: [],         // Budget entries
+  meta_budget: {},    // Budget pagination
+};
+
+// Actions
+setMetrics(state, action)
+setMetricData(state, action)
+setMetricBudget(state, action)
+```
+
+### Report slice
+
+Manages report definitions and data.
+
+```javascript
+// redux/slice/report.slice.js
+const initialState = {
+  reports: [],        // Report list
+  report: {},         // Current report
+  report_data: [],    // Report data
+};
+
+// Actions
+setReports(state, action)
+setReport(state, action)
+setReportData(state, action)
+```
+
+### Dashboard slice
+
+Manages dashboard configuration and feeds.
+
+```javascript
+// redux/slice/dashboard.slice.js
+const initialState = {
+  dashboards: [],         // Dashboard list
+  dashboard: {},          // Current dashboard
+  dashboard_report: {},   // Dashboard report
+  feed: [],               // News feed
+};
+
+// Actions
+setDashboards(state, action)
+setDashboard(state, action)
+setDashboardReport(state, action)
+setFeed(state, action)
+```
+
+### Financial modeling slice
+
+Manages financial model data and configurations.
+
+```javascript
+// redux/slice/financialModeling.slice.js
+const initialState = {
+  models: [],             // Financial models
+  modelMetrics: [],       // Model metrics
+  companyMetrics: [],     // Company metrics
+  missingMetrics: [],     // Missing metrics
+  metricStructure: [],    // Metric structure
+  // ... additional state
+};
+
+// Actions
+setModels(state, action)
+setModelMetrics(state, action)
+setModelByID(state, action)
+setMissingMetrics(state, action)
+setMetricStructure(state, action)
+```
+
+## Using state in components
+
+### Reading state
+
+Use the `useSelector` hook to read state:
+
+```jsx
+import { useSelector } from 'react-redux';
+
+const MyComponent = () => {
+  const { company } = useSelector((state) => state.companySlice);
+  const { metrics } = useSelector((state) => state.metricSlice);
+  
+  return (
+    <div>
+      <h1>{company.name}</h1>
+      <ul>
+        {metrics.map(m => <li key={m.id}>{m.name}</li>)}
+      </ul>
+    </div>
+  );
+};
+```
+
+### Dispatching actions
+
+Use the `useActionDispatch` hook for cleaner action dispatching:
+
+```jsx
+import useActionDispatch from '@/hooks/useActionDispatch';
+
+const MyComponent = () => {
+  const { setCompany, setMetrics } = useActionDispatch();
+  
+  const handleSelectCompany = (company) => {
+    setCompany(company);
+  };
+  
+  return <button onClick={() => handleSelectCompany(data)}>Select</button>;
+};
+```
+
+## Loader slice
+
+Manages global loading states:
+
+```javascript
+// redux/slice/loader.slice.js
+const initialState = {
+  loading: false,
+  message: '',
+};
+
+// Actions
+startLoaderAct(state, action)  // Show loader
+stopLoaderAct(state)           // Hide loader
+```
+
+Usage in components:
+
+```jsx
+const { loading } = useSelector((state) => state.loaderSlice);
+
+if (loading) {
+  return <Loader />;
+}
+```
+
+## Config slice
+
+Manages application configuration:
+
+```javascript
+// redux/slice/config.slice.js
+const initialState = {
+  sidebar_collapsed: false,
+  // ... other config
+};
+
+// Actions
+setSidebarCollapsed(state)
+```

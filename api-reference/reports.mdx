@@ -1,0 +1,412 @@
+---
+title: Reports API
+description: API endpoints for report management and publishing.
+---
+
+## Overview
+
+The Reports API manages report configurations, data retrieval, and publishing workflows.
+
+## Endpoints
+
+### List Reports
+
+Get all reports for a company.
+
+```http
+GET /reports/{company_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "company_id": 1,
+      "name": "Monthly Performance Report",
+      "description": "Key metrics overview",
+      "report_type": "performance",
+      "visualization_type": "line",
+      "is_published": true,
+      "is_active": true,
+      "sort_order": 1,
+      "metric_ids": [1, 2, 3],
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-15T00:00:00Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Report by ID
+
+Retrieve a specific report configuration.
+
+```http
+GET /report/{report_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "company_id": 1,
+    "name": "Monthly Performance Report",
+    "description": "Overview of key performance metrics",
+    "report_type": "performance",
+    "visualization_type": "line",
+    "periodicity_id": 1,
+    "is_published": true,
+    "is_active": true,
+    "sort_order": 1,
+    "config": {
+      "show_legend": true,
+      "show_grid": true,
+      "color_scheme": "default"
+    },
+    "metric_ids": [1, 2, 3],
+    "created_at": "2024-01-01T00:00:00Z"
+  }
+}
+```
+
+---
+
+### Get Report Data
+
+Fetch report data with metric values.
+
+```http
+GET /get-report/{report_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "report": {
+      "id": 1,
+      "name": "Monthly Performance Report"
+    },
+    "metrics": [
+      {
+        "id": 1,
+        "name": "Revenue",
+        "data": [
+          { "period": "2024-01", "value": 1000000 },
+          { "period": "2024-02", "value": 1100000 },
+          { "period": "2024-03", "value": 1200000 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+---
+
+### Get Report Metrics Data
+
+Fetch all metric data for reports.
+
+```http
+POST /reports-all-data
+```
+
+**Request:**
+
+```json
+{
+  "company_id": 1,
+  "metric_ids": [1, 2, 3],
+  "periodicity_id": 1,
+  "include_budget": false,
+  "date_range": {
+    "start": "2024-01-01",
+    "end": "2024-12-31"
+  }
+}
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "metric_id": 1,
+      "metric_name": "Revenue",
+      "values": [
+        { "period": "2024-01", "actual": 1000000, "budget": 1100000 },
+        { "period": "2024-02", "actual": 1100000, "budget": 1150000 }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+### Publish Report
+
+Make a report visible to investors.
+
+```http
+POST /report-publish
+```
+
+**Request:**
+
+```json
+{
+  "report_id": 1,
+  "is_published": true
+}
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "message": "Report published successfully"
+}
+```
+
+---
+
+## Comments
+
+### Get Report Comments
+
+```http
+GET /report-comments/{report_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "report_id": 1,
+      "user_id": 1,
+      "user_name": "John Doe",
+      "comment": "Great improvement this month!",
+      "created_at": "2024-01-15T10:30:00Z"
+    }
+  ]
+}
+```
+
+---
+
+### Post Report Comment
+
+```http
+POST /report-comments/{report_id}
+```
+
+**Request:**
+
+```json
+{
+  "comment": "Can we add more detail here?"
+}
+```
+
+---
+
+## System Reports
+
+### List System Report Templates
+
+```http
+GET /system-reports
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Executive Summary",
+      "description": "High-level performance overview",
+      "template_type": "summary",
+      "default_metrics": [1, 2, 3],
+      "is_active": true
+    }
+  ]
+}
+```
+
+---
+
+### Get System Report by ID
+
+```http
+GET /get-system-reports/{id}
+```
+
+---
+
+### Create/Update System Report
+
+```http
+POST /system-reports
+PUT /system-reports/{id}
+```
+
+---
+
+## Trading Multiples
+
+### Search Company Competitors
+
+Search for public companies to compare.
+
+```http
+GET /fmp-company-search/{company_name}
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "currency": "USD",
+      "exchange": "NASDAQ"
+    }
+  ]
+}
+```
+
+---
+
+### Create Trading Multiples
+
+```http
+POST /trading-multiples
+```
+
+**Request:**
+
+```json
+{
+  "company_id": 1,
+  "competitors": ["AAPL", "MSFT", "GOOGL"],
+  "multiples": ["P/E", "EV/EBITDA", "P/S"]
+}
+```
+
+---
+
+### Get Trading Multiples
+
+```http
+GET /trading-multiples/{company_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "company_id": 1,
+    "competitors": [
+      {
+        "symbol": "AAPL",
+        "name": "Apple Inc.",
+        "multiples": {
+          "pe_ratio": 28.5,
+          "ev_ebitda": 21.3,
+          "price_sales": 7.2
+        }
+      }
+    ],
+    "updated_at": "2024-01-15T00:00:00Z"
+  }
+}
+```
+
+---
+
+### Update Trading Multiples
+
+```http
+PUT /trading-multiples/{id}
+```
+
+---
+
+## Code examples
+
+### Fetch report with data
+
+```javascript
+import axiosInstance from '@/services/axios';
+import API from '@/services/endpoints';
+
+const fetchReportWithData = async (reportId) => {
+  // Get report configuration
+  const reportConfig = await axiosInstance.get(API.reportByID(reportId));
+  
+  // Get report data
+  const reportData = await axiosInstance.get(API.getReportDataByID(reportId));
+  
+  return {
+    config: reportConfig.data.data,
+    data: reportData.data.data
+  };
+};
+```
+
+### Publish/unpublish report
+
+```javascript
+const toggleReportPublish = async (reportId, isPublished) => {
+  const response = await axiosInstance.post(API.reportPublish(), {
+    report_id: reportId,
+    is_published: isPublished
+  });
+  
+  return response.data;
+};
+```
+
+### Get report data for visualization
+
+```javascript
+const getReportChartData = async (companyId, metricIds, periodicityId) => {
+  const response = await axiosInstance.post(API.reportMetric(), {
+    company_id: companyId,
+    metric_ids: metricIds,
+    periodicity_id: periodicityId,
+    include_budget: true
+  });
+  
+  // Transform for chart library
+  const chartData = response.data.data.map(metric => ({
+    name: metric.metric_name,
+    data: metric.values.map(v => ({
+      x: v.period,
+      y: v.actual
+    }))
+  }));
+  
+  return chartData;
+};
+```

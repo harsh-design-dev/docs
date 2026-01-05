@@ -1,0 +1,209 @@
+---
+title: Core components
+description: Base UI components for building pages.
+---
+
+## PageHeading
+
+Use `PageHeading` to create consistent page headers with title, search, and action buttons.
+
+```jsx
+import PageHeading from '@/components/core/PageHeading';
+
+<PageHeading
+  heading="Page Title"
+  subHeading="Optional description"
+  searchQuery={searchQuery}
+  setSearchQuery={setSearchQuery}
+  placeholder="Search..."
+  btns={[
+    {
+      label: "Action",
+      icon: icons.Icon14,
+      className: "btn-primary",
+      onClick: handleAction
+    }
+  ]}
+  searchBtns={[
+    {
+      label: "Download",
+      icon: icons.Icon25,
+      onClick: handleDownload
+    }
+  ]}
+/>
+```
+
+### Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `heading` | string | Main page title. |
+| `subHeading` | string | Secondary description text. |
+| `searchQuery` | string | Controlled search input value. |
+| `setSearchQuery` | function | Search input change handler. |
+| `placeholder` | string | Search input placeholder. |
+| `btns` | array | Primary action buttons. |
+| `searchBtns` | array | Secondary action buttons. |
+| `showSearchInput` | boolean | Show/hide search input. |
+| `showHr` | boolean | Show/hide horizontal rule. |
+| `bypassSecurity` | boolean | Show regardless of user type. |
+
+## Table
+
+Use `Table` to display tabular data with consistent styling.
+
+```jsx
+import Table from '@/components/core/Table';
+
+<Table header={['Name', 'Email', 'Status', 'Actions']}>
+  {data.map((item) => (
+    <tr key={item.id}>
+      <td>{item.name}</td>
+      <td>{item.email}</td>
+      <td>{item.status}</td>
+      <td>
+        <button onClick={() => handleEdit(item)}>Edit</button>
+      </td>
+    </tr>
+  ))}
+</Table>
+```
+
+### Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `header` | array | Column header labels. |
+| `children` | ReactNode | Table row elements. |
+| `className` | string | Additional CSS classes. |
+
+## Pagination
+
+Use `Pagination` for navigating paginated data.
+
+```jsx
+import Pagination from '@/components/core/Pagination';
+
+<Pagination
+  meta={{
+    current_page: 1,
+    last_page: 10,
+    total: 100,
+    per_page: 10
+  }}
+  next={(page) => fetchData(page)}
+/>
+```
+
+### Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `meta` | object | Pagination metadata from API. |
+| `next` | function | Page change handler, receives page number. |
+
+## InputWithLabel
+
+Use `InputWithLabel` for consistent form inputs.
+
+```jsx
+import InputWithLabel from '@/components/core/InputWithLabel';
+
+<InputWithLabel
+  label="Email Address"
+  name="email"
+  type="email"
+  value={formState.email}
+  onChange={handleChange}
+  required
+  placeholder="john@example.com"
+/>
+```
+
+### Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `label` | string | Input label text. |
+| `name` | string | Input name attribute. |
+| `type` | string | Input type (text, email, number, etc.). |
+| `value` | string | Controlled input value. |
+| `onChange` | function | Change handler. |
+| `required` | boolean | Show required indicator. |
+| `placeholder` | string | Placeholder text. |
+| `disabled` | boolean | Disable input. |
+
+## Sidebar
+
+The `Sidebar` component provides navigation:
+
+```jsx
+import Sidebar from '@/components/core/Sidebar';
+
+<aside className={`sidebar ${collapsed ? 'collapsed' : 'expanded'}`}>
+  <Sidebar />
+</aside>
+```
+
+The sidebar automatically shows navigation items based on user type and current company.
+
+## Loader
+
+Use `Loader` to show loading state:
+
+```jsx
+import Loader from '@/components/core/Loader';
+
+// Global loader controlled by Redux
+// Shows automatically when loaderSlice.loading is true
+<Loader />
+```
+
+### Controlling the loader
+
+```javascript
+import { startLoaderAct, stopLoaderAct } from '@/redux/slice/loader.slice';
+
+// Start loading
+dispatch(startLoaderAct({ message: 'Loading...' }));
+
+// Stop loading
+dispatch(stopLoaderAct());
+```
+
+## CompanyBranding
+
+Display company logo and name:
+
+```jsx
+import CompanyBranding from '@/components/core/CompanyBranding';
+
+<CompanyBranding
+  company={company}
+  collapsed={sidebarCollapsed}
+/>
+```
+
+## DraftIndicator
+
+Show draft/published status:
+
+```jsx
+import DraftIndicator from '@/components/core/DraftIndicator';
+
+<DraftIndicator isDraft={!item.is_published} />
+```
+
+## EquationGeneratorWithLabel
+
+Display calculated metric formulas:
+
+```jsx
+import EquationGeneratorWithLabel from '@/components/core/EquationGeneratorWithLabel';
+
+<EquationGeneratorWithLabel
+  label="Gross Margin"
+  equation="(Revenue - COGS) / Revenue * 100"
+/>
+```

@@ -1,0 +1,450 @@
+---
+title: Financial Modeling API
+description: API endpoints for financial model management.
+---
+
+## Overview
+
+The Financial Modeling API manages financial models, versions, cost centers, and model metrics.
+
+## Model Endpoints
+
+### List Financial Models
+
+Get all financial models for a company.
+
+```http
+GET /financial-model/{company_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "company_id": 1,
+      "name": "2024 Financial Model",
+      "description": "Annual planning model",
+      "status": "active",
+      "current_version_id": 3,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-15T00:00:00Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Financial Model by ID
+
+Retrieve a specific financial model with versions.
+
+```http
+GET /financial-model/{company_id}/{model_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "company_id": 1,
+    "name": "2024 Financial Model",
+    "description": "Annual planning model",
+    "status": "active",
+    "versions": [
+      {
+        "id": 1,
+        "version_number": 1,
+        "name": "Initial Version",
+        "is_current": false,
+        "created_at": "2024-01-01T00:00:00Z"
+      },
+      {
+        "id": 3,
+        "version_number": 3,
+        "name": "Q1 Update",
+        "is_current": true,
+        "created_at": "2024-03-01T00:00:00Z"
+      }
+    ],
+    "cost_centers": [
+      {
+        "id": 1,
+        "name": "Engineering",
+        "type": "primary"
+      }
+    ]
+  }
+}
+```
+
+---
+
+### Create Financial Model
+
+Create a new financial model.
+
+```http
+POST /financial-model
+```
+
+**Request:**
+
+```json
+{
+  "company_id": 1,
+  "name": "2024 Financial Model",
+  "description": "Annual planning model"
+}
+```
+
+---
+
+### Create Simplified Model
+
+Create a model with the simplified wizard flow.
+
+```http
+POST /simplify-financial-model
+```
+
+**Request:**
+
+```json
+{
+  "company_id": 1,
+  "name": "Quick Model",
+  "template_type": "saas",
+  "start_date": "2024-01-01",
+  "periods": 12,
+  "periodicity": "monthly"
+}
+```
+
+---
+
+### Delete Financial Model
+
+```http
+DELETE /financial-model/{model_id}
+```
+
+---
+
+## Version Endpoints
+
+### Create/Update Model Version
+
+```http
+POST /model-version
+PUT /model-version
+```
+
+**Request:**
+
+```json
+{
+  "model_id": 1,
+  "version_name": "Q2 Update",
+  "is_current": true,
+  "notes": "Updated projections based on Q1 actuals"
+}
+```
+
+---
+
+## Cost Center Endpoints
+
+### Create/Update Cost Center
+
+```http
+POST /model-cost-center
+PUT /model-cost-center
+```
+
+**Request:**
+
+```json
+{
+  "model_id": 1,
+  "name": "Marketing",
+  "type": "primary",
+  "parent_id": null
+}
+```
+
+---
+
+## Model Metrics
+
+### Get Model Structure
+
+Get the metric structure for a model.
+
+```http
+GET /model-structure/{company_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "segments": [
+      {
+        "id": 1,
+        "name": "Revenue",
+        "metrics": [
+          { "id": 1, "name": "Product Revenue" },
+          { "id": 2, "name": "Service Revenue" }
+        ]
+      }
+    ],
+    "cost_centers": [
+      {
+        "id": 1,
+        "name": "Engineering",
+        "sub_centers": [
+          { "id": 2, "name": "Product Development" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+---
+
+### Get Company Metrics for Model
+
+```http
+GET /company-metrics/{company_id}
+```
+
+---
+
+### Initialize Model Metrics
+
+Set up default metrics for a model.
+
+```http
+POST /initialise-model-metrics/{company_id}
+```
+
+---
+
+### Initialize Model Variants
+
+Set up calculation variants.
+
+```http
+POST /initialise-model-varients/{model_id}
+```
+
+---
+
+### Get/Update Model Metrics
+
+```http
+GET /model-metrics/{company_id}/{model_id}/{metric_id}
+PUT /model-metrics/{company_id}/{model_id}/{metric_id}
+```
+
+---
+
+### Update Model Metric Variant
+
+```http
+POST /model-metrics-variant
+```
+
+**Request:**
+
+```json
+{
+  "model_id": 1,
+  "metric_id": 1,
+  "variant_type": "growth_rate",
+  "value": 0.15,
+  "period_start": "2024-01-01",
+  "period_end": "2024-12-31"
+}
+```
+
+---
+
+### Modify Model Metrics Data
+
+Bulk update model metric data.
+
+```http
+POST /modify-model-metrics-data
+```
+
+**Request:**
+
+```json
+{
+  "model_id": 1,
+  "version_id": 3,
+  "data": [
+    {
+      "metric_id": 1,
+      "period": "2024-01",
+      "value": 100000
+    }
+  ]
+}
+```
+
+---
+
+### Copy Metric Values
+
+Copy values between periods or versions.
+
+```http
+POST /copy-value
+```
+
+**Request:**
+
+```json
+{
+  "model_id": 1,
+  "source_version_id": 1,
+  "target_version_id": 3,
+  "metric_ids": [1, 2, 3]
+}
+```
+
+---
+
+## Report Metrics
+
+### Get Model Report Metrics
+
+Get metrics data for model reports.
+
+```http
+GET /model-report-metrics/{model_id}?versionID=3&periodicities=1
+```
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| versionID | integer | Version to fetch |
+| periodicities | integer | Periodicity filter |
+
+**Response:**
+
+```json
+{
+  "data": {
+    "model_id": 1,
+    "version_id": 3,
+    "metrics": [
+      {
+        "id": 1,
+        "name": "Revenue",
+        "values": [
+          { "period": "2024-01", "value": 100000, "type": "actual" },
+          { "period": "2024-02", "value": 110000, "type": "projected" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+---
+
+### Get Detail Breakup
+
+Get detailed metric breakup for a model.
+
+```http
+GET /model-report-metrics/{model_id}/{company_metric_id}/{model_data_version_id}?versionID=3&valueType=1
+```
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| versionID | integer | Version ID |
+| valueType | integer | Value type (1=actual, 2=projected) |
+
+---
+
+## Code examples
+
+### Create a financial model
+
+```javascript
+import axiosInstance from '@/services/axios';
+import API from '@/services/endpoints';
+
+const createFinancialModel = async (companyId, modelData) => {
+  // Create model
+  const response = await axiosInstance.post(API.modifyFinancialModel(), {
+    company_id: companyId,
+    name: modelData.name,
+    description: modelData.description
+  });
+  
+  const modelId = response.data.data.id;
+  
+  // Initialize metrics
+  await axiosInstance.post(API.modelMetricsInitialise(companyId));
+  
+  // Initialize variants
+  await axiosInstance.post(API.initialiseModelMetrics(modelId));
+  
+  return response.data.data;
+};
+```
+
+### Fetch model with versions
+
+```javascript
+const fetchModelWithVersions = async (companyId, modelId) => {
+  const response = await axiosInstance.get(
+    API.financialModelByID(companyId, modelId)
+  );
+  return response.data.data;
+};
+```
+
+### Update model metrics data
+
+```javascript
+const updateModelMetrics = async (modelId, versionId, metricsData) => {
+  const response = await axiosInstance.post(API.modifyModelMetricsData(), {
+    model_id: modelId,
+    version_id: versionId,
+    data: metricsData.map(m => ({
+      metric_id: m.metricId,
+      period: m.period,
+      value: m.value
+    }))
+  });
+  return response.data;
+};
+```
+
+### Get model report data
+
+```javascript
+const getModelReportData = async (modelId, versionId, periodicityId) => {
+  const response = await axiosInstance.get(
+    API.modelReportMetrics(modelId, versionId, periodicityId)
+  );
+  return response.data.data;
+};
+```

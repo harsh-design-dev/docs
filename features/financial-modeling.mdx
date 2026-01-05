@@ -1,0 +1,317 @@
+---
+title: Financial modeling
+description: Building and managing financial forecasting models.
+---
+
+## Overview
+
+Financial modeling in Silk Investor enables companies to create forecasting models based on historical performance and future assumptions. Models support complex structures including cost centers, segments, and calculated metrics.
+
+## Model structure
+
+A financial model contains:
+
+```javascript
+{
+  id: number,
+  name: string,
+  description: string,
+  companies_id: number,
+  currencies_id: number,
+  denominations_id: number,
+  periodicities_id: number,
+  start_date: string,           // YYYY-MM format
+  tenure: number,               // Forecast years
+  pre_budget_tenure: number,    // Historical years
+  pcc_label: string,            // Primary cost center label
+  scc_label: string,            // Secondary cost center label
+  ss_label: string,             // Sub-segment label
+  cost_centers: Array,          // Cost center definitions
+  sub_segments: Array,          // Sub-segment definitions
+  metrics: Array                // Model metrics
+}
+```
+
+## Financial modeling page
+
+The main page displays all models:
+
+```jsx
+// app/dashboard/financial-modeling/page.js
+const FinancialModelingPage = () => {
+  const { models } = useSelector((state) => state.financialModelingSlice);
+  const { company } = useSelector((state) => state.companySlice);
+  const { fetchFinancialModel, deleteModelByID } = useFinancialModelingHooks();
+
+  useEffect(() => {
+    fetchFinancialModel();
+  }, [company?.id]);
+
+  return (
+    <div>
+      <PageHeading
+        btns={[
+          { icon: icons.Icon98, onClick: () => navigate('UPDATE_MODEL_FORM_PAGE'), tooltip: 'Add New Model' }
+        ]}
+      />
+      
+      <div className="row">
+        {models.map((model) => (
+          <div key={model.id} className="col-xl-3 col-md-6 col-12 mb-3">
+            <div className="report-card-container">
+              <Link href={pageRoutes.FINANCIAL_MODELING_DATA_PAGE(model.id)}>
+                <h2>{toTitleCase(model.name)}</h2>
+                <p>{model.description}</p>
+              </Link>
+              
+              <div className="action-container">
+                <button onClick={() => navigate('UPDATE_FINANCIAL_MODELING_PAGE', model.id)}>
+                  Edit
+                </button>
+                <button onClick={() => openDeleteModal(model)}>
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+```
+
+## Model reports
+
+Each model generates multiple financial reports:
+
+| Report | Description |
+|--------|-------------|
+| Income Statement | Revenue and expense projections |
+| Balance Sheet | Asset and liability forecasts |
+| Cash Flow | Cash movement projections |
+| Breakup | Detailed metric breakdowns |
+
+Navigate to specific reports:
+
+```javascript
+// Income statement
+pageRoutes.FMODEL_REPORT_PAGE(modelId, 'incomeStatement', version);
+
+// Balance sheet
+pageRoutes.FMODEL_REPORT_PAGE(modelId, 'balanceSheet', version);
+
+// Cash flow
+pageRoutes.FMODEL_REPORT_PAGE(modelId, 'cashFlow', version);
+
+// Breakup view
+pageRoutes.FINANCIAL_MODELING_BREAKUP_PAGE(modelId, version, costCenterId);
+```
+
+## Creating a model
+
+Model creation follows a wizard flow:
+
+<Steps>
+  <Step title="Basic information">
+    Configure model name, description, tenure, and start date.
+    
+    ```javascript
+    const [FinancialModelingState, setFinancialModelingState] = useState({
+      name: '',
+      description: '',
+      start_date: getYearMonth(company?.fy_month || 4),
+      tenure: 5,
+      pre_budget_tenure: 1,
+      pcc_label: 'Primary Cost Center',
+      scc_label: 'Secondary Cost Center',
+      ss_label: 'Sub Segment',
+      companies_id: company?.id,
+      currencies_id: company?.currency_id || 1,
+      denominations_id: company?.denomination_id || 2,
+      periodicities_id: company?.periodicity_id || 2
+    });
+    ```
+  </Step>
+  
+  <Step title="Cost centers">
+    Define primary and secondary cost centers.
+    
+    ```javascript
+    const [primaryCostCenterState, setPrimaryCostCenterState] = useState([
+      { name: '', is_secondary: false, is_corporate: false }
+    ]);
+    
+    const [secondaryCostCenterState, setSecondaryCostCenterState] = useState([
+      { name: '', is_secondary: true, is_corporate: false }
+    ]);
+    ```
+  </Step>
+  
+  <Step title="Sub-segments">
+    Define revenue/cost sub-segments.
+    
+    ```javascript
+    const [ModelSubSegmentState, setModelSubSegmentState] = useState([
+      { name: '' }
+    ]);
+    ```
+  </Step>
+  
+  <Step title="Metrics">
+    Select and configure metrics for the model.
+  </Step>
+  
+  <Step title="Structure">
+    Define the metric structure and formulas.
+  </Step>
+</Steps>
+
+## Financial modeling hooks
+
+The `useFinancialModelingHooks` hook provides model operations:
+
+```javascript
+// hooks/useFinancialModelingHooks.js
+const useFinancialModelingHooks = () => {
+  const { setModels, setModelMetrics, setModelByID } = useActionDispatch();
+  const { company } = useSelector((state) => state.companySlice);
+
+  const fetchFinancialModel = async () => {
+    const response = await axios.get(API.financialModels(company.id));
+    setModels(response.data);
+  };
+
+  const fetchModelByID = async (modelId) => {
+    const response = await axios.get(API.financialModelByID(modelId));
+    setModelByID(response.data);
+  };
+
+  const deleteModelByID = async (modelId) => {
+    await axios.delete(API.financialModelByID(modelId));
+    fetchFinancialModel();
+  };
+
+  const createModel = async (modelData) => {
+    const response = await axios.post(API.financialModels(company.id), modelData);
+    return response.data;
+  };
+
+  return {
+    fetchFinancialModel,
+    fetchModelByID,
+    deleteModelByID,
+    createModel
+  };
+};
+```
+
+## Model versions
+
+Models support versioning for scenario analysis:
+
+```javascript
+const [ModelVersionState, setModelVersionState] = useState();
+
+// Fetch model versions
+const { setModelVersions } = useActionDispatch();
+const fetchModelVersions = async (modelId) => {
+  const response = await axios.get(API.modelVersions(modelId));
+  setModelVersions(response.data);
+};
+```
+
+## Calculated metrics
+
+Models support calculated metrics using formulas:
+
+```javascript
+import { parse } from 'mathjs';
+
+// Parse and evaluate formula
+const evaluateFormula = (formula, values) => {
+  const parsedFormula = replaceQuationFx(formula, values);
+  return parse(parsedFormula).evaluate();
+};
+```
+
+## Model insights
+
+Access AI-powered model insights:
+
+```jsx
+// app/dashboard/financial-modeling/insights/page.js
+router.push(pageRoutes.MODEL_INSIGHTS(modelId));
+```
+
+## Metric structure
+
+Configure the hierarchical structure of metrics:
+
+```jsx
+// Navigate to structure page
+router.push(pageRoutes.METRICS_STRUCTURE_PAGE(modelId));
+```
+
+The structure hook provides operations:
+
+```javascript
+// hooks/useModelStructureHooks.js
+const useModelStructureHooks = () => {
+  const adjustSortBy = (metrics) => {
+    // Reorder metrics
+  };
+
+  const adjustReportSortBy = (metrics) => {
+    // Reorder for reports
+  };
+
+  const prepareStructurePayload = (structure) => {
+    // Prepare for API submission
+  };
+
+  return {
+    adjustSortBy,
+    adjustReportSortBy,
+    prepareStructurePayload
+  };
+};
+```
+
+## Redux state
+
+Financial modeling state is managed in `redux/slice/financialModeling.slice.js`:
+
+```javascript
+const initialState = {
+  models: [],              // All models
+  modelMetrics: [],        // Metrics for current model
+  companyMetrics: [],      // Available company metrics
+  msIDs: [],               // Selected metric IDs
+  fm_id: null,             // Current model ID
+  cm_id: null,             // Current cost center ID
+  missingMetrics: [],      // Metrics missing data
+  metricStructure: []      // Metric hierarchy
+};
+
+// Actions
+setModels(state, action)
+setModelMetrics(state, action)
+setModelByID(state, action)
+setMissingMetrics(state, action)
+setMetricStructure(state, action)
+setFinancialModel(state, action)
+setCfReportYearly(state, action)
+setModelVersions(state, action)
+```
+
+## Routes
+
+| Route | Purpose |
+|-------|---------|
+| `/dashboard/financial-modeling` | Model list |
+| `/dashboard/financial-modeling/[modelID]` | Model detail/reports |
+| `/dashboard/financial-modeling/insights` | Model insights |
+| `/dashboard/modify/financial-model` | Create/edit model |
+| `/dashboard/modify/financial-model/structure` | Metric structure |
+| `/dashboard/modify/financial-model/segments` | Segment configuration |

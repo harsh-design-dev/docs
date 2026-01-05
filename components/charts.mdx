@@ -1,0 +1,279 @@
+---
+title: Chart components
+description: Data visualization components using Recharts.
+---
+
+## Overview
+
+Silk Investor uses [Recharts](https://recharts.org/) for data visualization. Chart components are located in `components/charts/` and provide consistent styling for metrics visualization.
+
+## TableComponent
+
+Use `TableComponent` for tabular data display:
+
+```jsx
+import TableComponent from '@/components/charts/TableComponent';
+
+<TableComponent
+  data={reportData}
+  metrics={metrics}
+  periodicity={periodicity}
+/>
+```
+
+### Data format
+
+```javascript
+const reportData = [
+  {
+    metric_id: 1,
+    metric_name: 'Revenue',
+    values: [
+      { year: 2024, month: 1, value: 100000 },
+      { year: 2024, month: 2, value: 110000 }
+    ]
+  }
+];
+```
+
+## LineChartComponent
+
+Use `LineChartComponent` for trend visualization:
+
+```jsx
+import LineChartComponent from '@/components/charts/LineCharts';
+
+<LineChartComponent
+  data={chartData}
+  metrics={metrics}
+/>
+```
+
+### Implementation
+
+```jsx
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const LineChartComponent = ({ data, metrics }) => {
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <LineChart data={data}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="period" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        {metrics.map((metric, index) => (
+          <Line
+            key={metric.id}
+            type="monotone"
+            dataKey={metric.name}
+            stroke={getColor(index)}
+            strokeWidth={2}
+          />
+        ))}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+};
+```
+
+## BarChartComponent
+
+Use `BarChartComponent` for comparison visualization:
+
+```jsx
+import BarChartComponent from '@/components/charts/BarChartComponent';
+
+<BarChartComponent
+  data={chartData}
+  metrics={metrics}
+/>
+```
+
+### Implementation
+
+```jsx
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const BarChartComponent = ({ data, metrics }) => {
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <BarChart data={data}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="period" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        {metrics.map((metric, index) => (
+          <Bar
+            key={metric.id}
+            dataKey={metric.name}
+            fill={getColor(index)}
+          />
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+};
+```
+
+## AreaChartComponent
+
+Use `AreaChartComponent` for cumulative/volume visualization:
+
+```jsx
+import AreaChartComponent from '@/components/charts/AreaChartComponent';
+
+<AreaChartComponent
+  data={chartData}
+  metrics={metrics}
+/>
+```
+
+### Implementation
+
+```jsx
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const AreaChartComponent = ({ data, metrics }) => {
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <AreaChart data={data}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="period" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        {metrics.map((metric, index) => (
+          <Area
+            key={metric.id}
+            type="monotone"
+            dataKey={metric.name}
+            fill={getColor(index)}
+            fillOpacity={0.3}
+            stroke={getColor(index)}
+          />
+        ))}
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+};
+```
+
+## ReportBreakdownChart
+
+Use `ReportBreakdownChart` for financial model breakdowns:
+
+```jsx
+import ReportBreakdownChart from '@/components/charts/ReportBreakdownChart';
+
+<ReportBreakdownChart
+  data={breakdownData}
+  title="Revenue Breakdown"
+/>
+```
+
+## BreakupLineChartComponent
+
+Use `BreakupLineChartComponent` for detailed metric breakups:
+
+```jsx
+import BreakupLineChartComponent from '@/components/charts/BreakupLineChartComponent';
+
+<BreakupLineChartComponent
+  data={breakupData}
+  segments={segments}
+/>
+```
+
+## Dynamic chart rendering
+
+Reports dynamically render the appropriate chart based on configuration:
+
+```jsx
+const chartComponents = {
+  TABLE: TableComponent,
+  LINE: LineChartComponent,
+  BAR: BarChartComponent,
+  AREA: AreaChartComponent
+};
+
+const ReportView = ({ report, data }) => {
+  const ChartComponent = chartComponents[report.view];
+  
+  if (!ChartComponent) {
+    return <div>Unknown chart type</div>;
+  }
+  
+  return <ChartComponent data={data} metrics={report.metrics} />;
+};
+```
+
+## Color palette
+
+Chart colors are generated using `useReportHooks`:
+
+```javascript
+const { getColor } = useReportHooks();
+
+// getColor returns colors from a predefined palette
+const colors = ['#3a7953', '#468b97', '#ff4500', '#6366f1', '#f59e0b'];
+const color = getColor(index); // colors[index % colors.length]
+```
+
+## Styling
+
+Chart styles are defined in `styles/recharts.scss`:
+
+```scss
+// styles/recharts.scss
+.recharts-wrapper {
+  // Custom styles for chart wrapper
+}
+
+.recharts-tooltip-wrapper {
+  // Tooltip styling
+}
+
+.recharts-legend-wrapper {
+  // Legend styling
+}
+```
+
+## Responsive design
+
+All chart components use `ResponsiveContainer` for responsive sizing:
+
+```jsx
+<ResponsiveContainer width="100%" height={400}>
+  <LineChart data={data}>
+    {/* Chart content */}
+  </LineChart>
+</ResponsiveContainer>
+```
+
+## Data transformation
+
+Chart helpers transform API data into chart-friendly formats:
+
+```javascript
+// components/charts/helper/index.js
+export const transformDataForChart = (data, periodicity) => {
+  // Transform raw metric data into chart format
+  return data.map(item => ({
+    period: formatPeriod(item.year, item.month, periodicity),
+    value: item.value
+  }));
+};
+
+export const formatPeriod = (year, month, periodicity) => {
+  if (periodicity === 1) { // Monthly
+    return `${MONTHS[month]} ${year}`;
+  }
+  if (periodicity === 2) { // Quarterly
+    return `Q${Math.ceil(month / 3)} ${year}`;
+  }
+  return year.toString();
+};
+```

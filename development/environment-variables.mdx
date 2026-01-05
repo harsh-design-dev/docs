@@ -1,0 +1,196 @@
+---
+title: Environment variables
+description: Configuration variables for different environments.
+---
+
+## Overview
+
+Silk Investor uses environment variables for configuration. Variables are loaded from `.env.local` for local development.
+
+<Warning>
+Never commit `.env.local` or any file containing secrets to version control.
+</Warning>
+
+## Required variables
+
+### API endpoints
+
+```bash
+# Authentication service
+AUTH_BASE_URL=https://api.example.com/auth/v1
+AUTH_V2_BASE_URL=https://api.example.com/auth/v2
+AUTH_V3_BASE_URL=https://api.example.com/auth/v3
+
+# Company service
+COMPANY_BASE_URL=https://api.example.com/company/v1
+COMPANY_V2_BASE_URL=https://api.example.com/company/v2
+COMPANY_V3_BASE_URL=https://api.example.com/company/v3
+
+# Metrics service
+METRIC_BASE_URL=https://api.example.com/metric/v1
+METRIC_V2_BASE_URL=https://api.example.com/metric/v2
+METRIC_V3_BASE_URL=https://api.example.com/metric/v3
+
+# Model service
+MODEL_V3_BASE_URL=https://api.example.com/model/v3
+
+# Report service
+REPORT_V3_BASE_URL=https://api.example.com/report/v3
+```
+
+### Storage
+
+```bash
+# S3 bucket for file storage
+S3_BASE_URL=https://your-bucket.s3.amazonaws.com
+```
+
+## Variable usage
+
+### Server-side only
+
+Variables without the `NEXT_PUBLIC_` prefix are only available server-side:
+
+```javascript
+// Only works in API routes or getServerSideProps
+const apiUrl = process.env.AUTH_BASE_URL;
+```
+
+### Client-side
+
+To expose variables to the browser, prefix with `NEXT_PUBLIC_`:
+
+```javascript
+// .env.local
+NEXT_PUBLIC_APP_NAME=Silk Investor
+
+// Accessible in components
+const appName = process.env.NEXT_PUBLIC_APP_NAME;
+```
+
+## Next.js configuration
+
+Environment variables are also configured in `next.config.js`:
+
+```javascript
+// next.config.js
+module.exports = {
+  env: {
+    AUTH_BASE_URL: process.env.AUTH_BASE_URL,
+    AUTH_V2_BASE_URL: process.env.AUTH_V2_BASE_URL,
+    AUTH_V3_BASE_URL: process.env.AUTH_V3_BASE_URL,
+    COMPANY_BASE_URL: process.env.COMPANY_BASE_URL,
+    COMPANY_V2_BASE_URL: process.env.COMPANY_V2_BASE_URL,
+    COMPANY_V3_BASE_URL: process.env.COMPANY_V3_BASE_URL,
+    METRIC_BASE_URL: process.env.METRIC_BASE_URL,
+    METRIC_V2_BASE_URL: process.env.METRIC_V2_BASE_URL,
+    METRIC_V3_BASE_URL: process.env.METRIC_V3_BASE_URL,
+    MODEL_V3_BASE_URL: process.env.MODEL_V3_BASE_URL,
+    REPORT_V3_BASE_URL: process.env.REPORT_V3_BASE_URL,
+    S3_BASE_URL: process.env.S3_BASE_URL,
+  },
+};
+```
+
+## Environment files
+
+| File | Purpose | Committed |
+|------|---------|-----------|
+| `.env` | Default values | Optional |
+| `.env.local` | Local overrides | No |
+| `.env.development` | Development defaults | Optional |
+| `.env.production` | Production defaults | No |
+
+Load order (later files override earlier):
+1. `.env`
+2. `.env.local`
+3. `.env.development` or `.env.production`
+4. `.env.development.local` or `.env.production.local`
+
+## Example configuration
+
+### Local development
+
+```bash
+# .env.local
+AUTH_BASE_URL=http://localhost:4000/auth/v1
+AUTH_V2_BASE_URL=http://localhost:4000/auth/v2
+AUTH_V3_BASE_URL=http://localhost:4000/auth/v3
+
+COMPANY_BASE_URL=http://localhost:4001/company/v1
+COMPANY_V2_BASE_URL=http://localhost:4001/company/v2
+COMPANY_V3_BASE_URL=http://localhost:4001/company/v3
+
+METRIC_BASE_URL=http://localhost:4002/metric/v1
+METRIC_V2_BASE_URL=http://localhost:4002/metric/v2
+METRIC_V3_BASE_URL=http://localhost:4002/metric/v3
+
+MODEL_V3_BASE_URL=http://localhost:4003/model/v3
+REPORT_V3_BASE_URL=http://localhost:4004/report/v3
+
+S3_BASE_URL=http://localhost:9000/silk-bucket
+```
+
+### Staging
+
+```bash
+AUTH_BASE_URL=https://staging-api.silk.com/auth/v1
+# ... other staging URLs
+```
+
+### Production
+
+```bash
+AUTH_BASE_URL=https://api.silk.com/auth/v1
+# ... other production URLs
+```
+
+## Accessing variables
+
+### In services
+
+```javascript
+// services/endpoints.js
+const AUTH_BASE_URL = process.env.AUTH_BASE_URL;
+
+const API = {
+  login: () => AUTH_BASE_URL + '/login-with-email',
+  // ...
+};
+```
+
+### In components
+
+```javascript
+// Using S3 URL for images
+import { S3_BASE_URL } from '@/utils/constants';
+
+const logoUrl = `${S3_BASE_URL}/${company.path}`;
+```
+
+### In constants
+
+```javascript
+// utils/constants.js
+export const S3_BASE_URL = process.env.S3_BASE_URL;
+```
+
+## Validation
+
+Add runtime validation for required variables:
+
+```javascript
+// lib/env.js
+const requiredEnvVars = [
+  'AUTH_BASE_URL',
+  'COMPANY_BASE_URL',
+  'METRIC_BASE_URL',
+  'S3_BASE_URL'
+];
+
+requiredEnvVars.forEach((envVar) => {
+  if (!process.env[envVar]) {
+    throw new Error(`Missing required environment variable: ${envVar}`);
+  }
+});
+```

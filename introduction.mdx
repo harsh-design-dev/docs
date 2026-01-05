@@ -1,0 +1,71 @@
+---
+title: Introduction
+description: Silk Investor is a platform for companies to share and collaborate on critical performance metrics with investors and stakeholders.
+---
+
+## What is Silk Investor?
+
+Silk Investor is a Next.js-based web application that enables companies to manage, visualize, and share financial metrics with investors and key stakeholders. The platform provides tools for:
+
+- **Metric management**: Define and track custom business metrics
+- **Data entry**: Manual input or bulk import via Excel
+- **Financial modeling**: Build forecasting models based on historical performance
+- **Reporting**: Create and publish reports for stakeholders
+- **Dashboards**: Visualize key metrics with interactive charts
+- **Collaboration**: Comment threads and news feeds for communication
+
+## User types
+
+The application supports three user types:
+
+| Type | ID | Description |
+|------|-----|-------------|
+| System Admin | 1 | Platform administrators with access to all organizations |
+| Investor | 2 | Read-only access to shared reports and dashboards |
+| Company Admin | 3 | Full CRUD access to company data, metrics, and reports |
+
+## Tech stack
+
+| Category | Technology |
+|----------|------------|
+| Framework | Next.js 14 (App Router) |
+| UI Library | React 18 |
+| State Management | Redux Toolkit |
+| Styling | Bootstrap 5 + SCSS |
+| HTTP Client | Axios |
+| Charts | Recharts |
+| Date Handling | Moment.js |
+| Excel Processing | xlsx, xlsx-js-style |
+| Math Operations | mathjs |
+
+## Key concepts
+
+### Companies
+
+Organizations that use Silk to manage their financial data. Each company has:
+- Profile information (name, country, funding status)
+- Associated users (admins and investors)
+- Metrics, data, budgets, and reports
+
+### Metrics
+
+Quantitative measures tracked over time. Metrics have:
+- Unit type (Amount, Percentage, Number)
+- Currency and denomination
+- Periodicity (Monthly, Quarterly, Yearly)
+- Aggregation rules
+
+### Reports
+
+Collections of metrics presented together. Reports can be:
+- Shared with specific users or groups
+- Published to stakeholders
+- Visualized as tables, line charts, bar charts, or area charts
+
+### Financial models
+
+Forecasting tools that project future performance based on:
+- Historical metric data
+- Custom assumptions
+- Cost center structures
+- Revenue segments

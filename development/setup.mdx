@@ -1,0 +1,202 @@
+---
+title: Development setup
+description: Setting up your local development environment.
+---
+
+## Prerequisites
+
+Ensure you have the following installed:
+
+- **Node.js**: Version 18.x or higher
+- **npm**: Version 9.x or higher (comes with Node.js)
+- **Git**: For version control
+
+Verify your installations:
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+## Clone the repository
+
+```bash
+git clone https://github.com/your-org/silk-investor.git
+cd silk-investor
+```
+
+## Install dependencies
+
+```bash
+npm install
+```
+
+This installs all packages defined in `package.json`, including:
+- Next.js 14
+- React 18
+- Redux Toolkit
+- Bootstrap 5
+- Recharts
+- Axios
+- And other dependencies
+
+## Configure environment
+
+Create a `.env.local` file in the project root:
+
+```bash
+# Copy from template (if available)
+cp .env.example .env.local
+
+# Or create manually
+touch .env.local
+```
+
+See [Environment variables](/development/environment-variables) for required variables.
+
+## Start development server
+
+```bash
+npm run dev
+```
+
+The application starts at `http://localhost:3000`.
+
+## Development workflow
+
+### File changes
+
+Next.js supports hot module replacement (HMR). Changes to:
+- React components reload instantly
+- SCSS files trigger style updates
+- API routes restart the server
+
+### Code style
+
+The project uses ESLint for code quality:
+
+```bash
+# Run linter
+npm run lint
+
+# Fix auto-fixable issues
+npm run lint -- --fix
+```
+
+### Git hooks
+
+Husky is configured for pre-commit hooks:
+
+```bash
+# Hooks run automatically on commit
+# To skip (not recommended):
+git commit --no-verify -m "message"
+```
+
+## Project scripts
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| dev | `npm run dev` | Start development server |
+| build | `npm run build` | Create production build |
+| start | `npm start` | Start production server |
+| lint | `npm run lint` | Run ESLint |
+
+## IDE setup
+
+### VS Code
+
+Recommended extensions:
+- ESLint
+- Prettier
+- ES7+ React/Redux/React-Native snippets
+- SCSS IntelliSense
+
+Settings (`.vscode/settings.json`):
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  },
+  "emmet.includeLanguages": {
+    "javascript": "javascriptreact"
+  }
+}
+```
+
+### Path aliases
+
+The project uses path aliases defined in `jsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
+```
+
+Usage:
+
+```javascript
+// Instead of relative paths
+import Component from '../../../components/core/Component';
+
+// Use aliases
+import Component from '@/components/core/Component';
+```
+
+## Troubleshooting
+
+### Port already in use
+
+```bash
+# Find process using port 3000
+netstat -ano | findstr :3000
+
+# Kill process (Windows)
+taskkill /PID <PID> /F
+
+# Or use a different port
+npm run dev -- -p 3001
+```
+
+### Module not found
+
+```bash
+# Clear node_modules and reinstall
+rm -rf node_modules
+rm package-lock.json
+npm install
+```
+
+### Build errors
+
+```bash
+# Clear Next.js cache
+rm -rf .next
+
+# Rebuild
+npm run build
+```
+
+### Environment variable issues
+
+- Ensure `.env.local` exists and has all required variables
+- Restart the dev server after changing environment variables
+- Variables must be prefixed with `NEXT_PUBLIC_` to be accessible in client-side code
+
+## Backend setup
+
+The frontend requires a running backend API. Contact your team lead for:
+- API endpoint URLs
+- Authentication credentials
+- Database access (if needed)
+
+For local backend development, update environment variables to point to local services.

@@ -1,0 +1,519 @@
+---
+title: Metrics API
+description: API endpoints for metrics, data, and budget management.
+---
+
+## Overview
+
+The Metrics API manages metric definitions, data entries, and budget tracking.
+
+## Metric Endpoints
+
+### List Metrics
+
+Get paginated list of metrics for a company.
+
+```http
+GET /metrics?company_id={company_id}&page=1&limit=25&query=revenue
+```
+
+**Query Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| company_id | integer | required | Company ID |
+| page | integer | 1 | Page number |
+| limit | integer | 25 | Items per page |
+| query | string | "" | Search query |
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "company_id": 1,
+      "name": "Revenue",
+      "description": "Total revenue",
+      "metric_type_id": 1,
+      "periodicity_id": 1,
+      "is_active": true,
+      "sort_order": 1,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 25,
+    "totalCount": 50
+  }
+}
+```
+
+---
+
+### Get Metric by ID
+
+Retrieve a specific metric.
+
+```http
+GET /metrics/{metric_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "company_id": 1,
+    "name": "Revenue",
+    "description": "Total monthly revenue",
+    "metric_type_id": 1,
+    "periodicity_id": 1,
+    "formula": null,
+    "is_calculated": false,
+    "is_active": true,
+    "sort_order": 1,
+    "system_metric_id": 1,
+    "created_at": "2024-01-01T00:00:00Z",
+    "updated_at": "2024-01-15T00:00:00Z"
+  }
+}
+```
+
+---
+
+### Create Metric
+
+Create a new metric for a company.
+
+```http
+POST /company-metrics
+```
+
+**Request:**
+
+```json
+{
+  "company_id": 1,
+  "name": "New Metric",
+  "description": "Description of the metric",
+  "metric_type_id": 1,
+  "periodicity_id": 1,
+  "is_active": true,
+  "sort_order": 10
+}
+```
+
+---
+
+### Update Metric
+
+Update an existing metric.
+
+```http
+PUT /company-metrics/{metric_id}
+```
+
+**Request:**
+
+```json
+{
+  "name": "Updated Metric Name",
+  "description": "Updated description",
+  "is_active": true
+}
+```
+
+---
+
+### Bulk Update Metrics
+
+Update multiple metrics at once.
+
+```http
+POST /metrics-bulk-update
+```
+
+**Request:**
+
+```json
+{
+  "metrics": [
+    { "id": 1, "sort_order": 1 },
+    { "id": 2, "sort_order": 2 },
+    { "id": 3, "sort_order": 3 }
+  ]
+}
+```
+
+---
+
+## Metric Data Endpoints
+
+### List Metric Data
+
+Get metric data with details.
+
+```http
+GET /metrics-details?company_id={company_id}&page=1&limit=25&query=
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "metric_id": 1,
+      "metric_name": "Revenue",
+      "value": 1000000,
+      "period_date": "2024-01-01",
+      "periodicity_id": 1,
+      "is_draft": false,
+      "notes": "January revenue",
+      "created_at": "2024-01-15T00:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 25,
+    "totalCount": 100
+  }
+}
+```
+
+---
+
+### Get Metric Data List by Metric ID
+
+Get all data entries for a specific metric.
+
+```http
+GET /metrics-details-list/{metric_id}?company_id={company_id}&page=1&limit=250
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "metric_id": 1,
+      "value": 1000000,
+      "period_date": "2024-01-01",
+      "is_draft": false
+    },
+    {
+      "id": 2,
+      "metric_id": 1,
+      "value": 1100000,
+      "period_date": "2024-02-01",
+      "is_draft": false
+    }
+  ]
+}
+```
+
+---
+
+### Get Single Metric Data
+
+Retrieve a specific data entry.
+
+```http
+GET /metrics-details/{metric_data_id}
+```
+
+---
+
+### Create Metric Data
+
+Add a new data entry.
+
+```http
+POST /metric-details
+```
+
+**Request:**
+
+```json
+{
+  "metric_id": 1,
+  "company_id": 1,
+  "value": 1200000,
+  "period_date": "2024-03-01",
+  "is_draft": false,
+  "notes": "March revenue"
+}
+```
+
+---
+
+### Update Metric Data
+
+Update an existing data entry.
+
+```http
+PUT /metric-details/{metric_data_id}
+```
+
+**Request:**
+
+```json
+{
+  "value": 1250000,
+  "is_draft": false,
+  "notes": "Updated March revenue"
+}
+```
+
+---
+
+## Budget Endpoints
+
+### List Budget Data
+
+Get budget data for metrics.
+
+```http
+GET /metrics-budget-details?company_id={company_id}&page=1&limit=25&query=
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "metric_id": 1,
+      "metric_name": "Revenue",
+      "budget_value": 1500000,
+      "period_date": "2024-01-01",
+      "periodicity_id": 1,
+      "notes": "Q1 budget target"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 25,
+    "totalCount": 50
+  }
+}
+```
+
+---
+
+### Get Single Budget Entry
+
+```http
+GET /metrics-budget-details/{budget_id}
+```
+
+---
+
+### Create Budget Entry
+
+```http
+POST /metric-budget-details
+```
+
+**Request:**
+
+```json
+{
+  "metric_id": 1,
+  "company_id": 1,
+  "budget_value": 1500000,
+  "period_date": "2024-01-01",
+  "notes": "Budget target"
+}
+```
+
+---
+
+### Update Budget Entry
+
+```http
+PUT /metric-budget-details/{budget_id}
+```
+
+---
+
+## System Metrics
+
+### List System Metrics
+
+Get global metric templates.
+
+```http
+GET /system-metrics
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Revenue",
+      "description": "Total revenue",
+      "metric_type_id": 1,
+      "category": "Financial",
+      "is_active": true
+    }
+  ]
+}
+```
+
+---
+
+### Get/Create/Update System Metric
+
+```http
+GET /system-metrics/{id}
+POST /system-metrics
+PUT /system-metrics/{id}
+```
+
+---
+
+## Import Endpoints
+
+### Import Metrics (Bulk)
+
+Import multiple metrics from spreadsheet.
+
+```http
+POST /create-bulk-company-metrics
+```
+
+**Request (form-data):**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| file | file | Excel/CSV file with metrics |
+| company_id | integer | Target company ID |
+
+---
+
+### Import Metric Data (CSV)
+
+Import data entries from CSV.
+
+```http
+POST /import-csv
+```
+
+**Request (form-data):**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| file | file | CSV file with metric data |
+| company_id | integer | Target company ID |
+| is_budget | boolean | Whether data is budget (default: false) |
+
+---
+
+## Comments
+
+### Get Metric Data Comments
+
+```http
+GET /metric-detail-comments?metric_detail_id={id}&page=1&limit=20
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "metric_detail_id": 1,
+      "user_id": 1,
+      "user_name": "John Doe",
+      "comment": "This looks correct",
+      "created_at": "2024-01-15T10:30:00Z"
+    }
+  ]
+}
+```
+
+---
+
+### Post Metric Data Comment
+
+```http
+POST /metric-detail-comments
+```
+
+**Request:**
+
+```json
+{
+  "metric_detail_id": 1,
+  "comment": "Please verify this value"
+}
+```
+
+---
+
+## Code examples
+
+### Fetch metrics with data
+
+```javascript
+import axiosInstance from '@/services/axios';
+import API from '@/services/endpoints';
+
+const fetchMetricsWithData = async (companyId, page = 1) => {
+  // Fetch metrics list
+  const metricsResponse = await axiosInstance.get(
+    API.metricList(companyId, page, 25, '')
+  );
+  
+  // Fetch metric data
+  const dataResponse = await axiosInstance.get(
+    API.metricDataDetails(companyId, page, 25, '')
+  );
+  
+  return {
+    metrics: metricsResponse.data.data,
+    data: dataResponse.data.data
+  };
+};
+```
+
+### Create metric with initial data
+
+```javascript
+const createMetricWithData = async (companyId, metricData, initialValue) => {
+  // Create metric
+  const metricResponse = await axiosInstance.post(API.modifyMetric(), {
+    company_id: companyId,
+    name: metricData.name,
+    description: metricData.description,
+    metric_type_id: metricData.metricTypeId,
+    periodicity_id: metricData.periodicityId
+  });
+  
+  const metricId = metricResponse.data.data.id;
+  
+  // Add initial data point
+  await axiosInstance.post(API.modifyMetricData(), {
+    metric_id: metricId,
+    company_id: companyId,
+    value: initialValue,
+    period_date: new Date().toISOString().split('T')[0]
+  });
+  
+  return metricResponse.data.data;
+};
+```
